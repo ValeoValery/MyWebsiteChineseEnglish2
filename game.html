@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Игра: Лопни Шарик!</title>
+    <style>
+        /* --- СТИЛИ --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            transition: opacity 0.5s;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #game-area {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            cursor: crosshair;
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            pointer-events: none;
+            z-index: 5;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.9);
+        }
+
+        .timer-box {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Анимация сокращения времени */
+        @keyframes timePenalty {
+            0% { transform: scale(1); color: #333; }
+            25% { transform: scale(1.5); color: #ff0000; text-shadow: 0 0 20px #ff0000; }
+            50% { transform: scale(1.3); color: #ff6600; }
+            75% { transform: scale(1.1); color: #ff9900; }
+            100% { transform: scale(1); color: #333; }
+        }
+
+        .time-penalty {
+            animation: timePenalty 0.8s ease-out;
+        }
+
+        .object {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
+            will-change: transform, top;
+        }
+        
+        .object:active {
+            transform: scale(0.9) !important;
+        }
+
+        /* --- СТИЛЬ ШАРИКА --- */
+        .balloon {
+            width: 60px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff8a8a, #FF6B6B 60%, #c94646 100%);
+            box-shadow: 
+                inset -10px -10px 20px rgba(0,0,0,0.2),
+                5px 10px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .balloon::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 18px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.6);
+            transform: rotate(-45deg);
+            filter: blur(1px);
+        }
+        .balloon::before {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            width: 2px;
+            height: 25px;
+            background: #555;
+            transform: translateX(-50%);
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* --- СТИЛЬ ПАКЕТА (Объемный) --- */
+        .bag {
+            width: 55px;
+            height: 70px;
+            background: radial-gradient(circle at 30% 30%, #f0f0f0, #dcdcdc 60%, #b0b0b0 100%);
+            border: 1px solid #aaa;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            position: relative;
+            box-shadow: 
+                inset -5px -5px 15px rgba(0,0,0,0.1),
+                5px 10px 15px rgba(0,0,0,0.2);
+            opacity: 0.95;
+        }
+        .bag::before, .bag::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            width: 18px;
+            height: 18px;
+            border-top: 3px solid #aaa;
+            border-left: 3px solid #aaa;
+            border-radius: 10px 0 0 0;
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        .bag::before { left: 6px; transform: rotate(-10deg); }
+        .bag::after { right: 6px; transform: rotate(10deg) scaleX(-1); }
+        .bag .fold {
+            position: absolute;
+            background: rgba(0,0,0,0.05);
+            width: 100%;
+            height: 2px;
+        }
+        .bag .fold:nth-child(1) { top: 20%; }
+        .bag .fold:nth-child(2) { top: 40%; }
+        .bag .fold:nth-child(3) { top: 60%; }
+
+        .btn {
+            padding: 20px 50px;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 15px;
+            transition: 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+            -webkit-appearance: none;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 20;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-start {
+            background: linear-gradient(45deg, #FF6B6B, #ff5252);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .btn-start:hover { 
+            background: linear-gradient(45deg, #ff5252, #ff3838);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .btn-action {
+            background: linear-gradient(45deg, #4A90E2, #357ABD);
+            color: white;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+        }
+        .btn-action:hover { 
+            background: linear-gradient(45deg, #357ABD, #2a6aa8);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(149, 165, 166, 0.4);
+        }
+        .btn-secondary:hover { 
+            background: linear-gradient(45deg, #7f8c8d, #6c7a7b);
+            transform: translateY(-2px);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .popped {
+            animation: pop 0.2s ease-out forwards;
+            pointer-events: none;
+        }
+
+        .result-box {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .prize-text {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin: 25px 0;
+            line-height: 1.6;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            border-left: 5px solid #FF6B6B;
+        }
+        .highlight {
+            color: #FF6B6B;
+            font-weight: bold;
+            font-size: 1.5rem;
+            display: block;
+            margin: 10px 0;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            color: #4A90E2;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .btn {
+                padding: 18px 35px;
+                font-size: 16px;
+                margin: 10px;
+                display: block;
+                width: 80%;
+                max-width: 300px;
+            }
+            h1 { font-size: 24px; margin-bottom: 15px; }
+            .rules-container { font-size: 15px; max-height: 45vh; overflow-y: auto; }
+            .hud { font-size: 24px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- ЭКРАН 1: ПРАВИЛА -->
+    <div id="start-screen" class="screen">
+        <h1 style="color: #4A90E2; margin-bottom: 20px;">🎈 Испытай удачу!</h1>
+        
+        <div class="rules-container" style="max-width: 600px; margin: 0 auto 30px; text-align: left; background: #fff; padding: 25px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0; color: #333;">Правила игры:</h3>
+            <ul style="line-height: 1.8; padding-left: 20px;">
+                <li>🎈 У тебя есть <strong>30 секунд</strong>.</li>
+                <li>Лопай как можно больше <strong>разноцветных шариков</strong>.</li>
+                <li>⚠️ <strong>Осторожно!</strong> Если лопнешь пакет вместо шарика — потеряешь 2 секунды!</li>
+                <li>Чем больше шариков лопнешь, тем ценнее твой приз.</li>
+                <li>🏆 Можно выиграть скидки на занятия и даже бесплатный урок!</li>
+            </ul>
+        </div>
+        
+        <button class="btn btn-start" onclick="startGame()">▶️ Начать игру</button>
+        
+        <p style="margin-top: 20px; color: #666; font-size: 14px;">Нажми кнопку выше, чтобы начать!</p>
+    </div>
+
+    <!-- ЭКРАН 2: ИГРА -->
+    <div id="game-screen" class="screen hidden" style="background: transparent;">
+        <div class="hud">
+            <div class="timer-box">⏱️ Время: <span id="timer">30</span></div>
+            <div>🎈 Шарики: <span id="score">0</span></div>
+        </div>
+        <div id="game-area"></div>
+    </div>
+
+    <!-- ЭКРАН 3: РЕЗУЛЬТАТ -->
+    <div id="result-screen" class="screen hidden">
+        <div class="result-box">
+            <h2 id="result-title" style="color: #4A90E2; margin-bottom: 10px;">🎉 Время вышло!</h2>
+            
+            <div class="score-display">
+                Ты лопнул <span id="final-score" style="color: #FF6B6B; font-size: 2.5rem;">0</span> шариков
+            </div>
+            
+            <div class="prize-text" id="prize-message">
+                <!-- Сюда вставится текст приза -->
+            </div>
+
+            <div style="margin-top: 30px;">
+                <a href="index.html" class="btn btn-action">📝 Записаться на урок</a>
+                <button class="btn btn-secondary" onclick="location.href='index.html'">🏠 Вернуться на сайт</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- ПЕРЕМЕННЫЕ ---
+        let score = 0;
+        let timeLeft = 30;
+        let gameInterval;
+        let spawnInterval;
+        const gameArea = document.getElementById('game-area');
+        const timerEl = document.getElementById('timer');
+        const scoreEl = document.getElementById('score');
+        
+        const balloonColors = [
+            { base: '#FF6B6B', light: '#ff8a8a', dark: '#c94646' },
+            { base: '#4A90E2', light: '#6ba3e6', dark: '#357ABD' },
+            { base: '#FFD93D', light: '#ffe066', dark: '#e6c237' },
+            { base: '#6BCB77', light: '#85d48f', dark: '#5ab666' },
+            { base: '#9D50BB', light: '#b06cc9', dark: '#86449e' }
+        ];
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            score = 0;
+            timeLeft = 30;
+            scoreEl.innerText = score;
+            timerEl.innerText = timeLeft;
+            gameArea.innerHTML = '';
+
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            spawnInterval = setInterval(spawnObject, 600);
+        }
+
+        function spawnObject() {
+            const isBalloon = Math.random() > 0.35; // 65% шанс шарика
+            
+            const el = document.createElement('div');
+            el.classList.add('object');
+            
+            const randomLeft = Math.floor(Math.random() * 85) + 5;
+            el.style.left = randomLeft + '%';
+            
+            let posY = window.innerHeight;
+            el.style.top = posY + 'px';
+
+            if (isBalloon) {
+                el.classList.add('balloon');
+                const colorSet = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+                el.style.background = `radial-gradient(circle at 30% 30%, ${colorSet.light}, ${colorSet.base} 60%, ${colorSet.dark} 100%)`;
+                
+                // 🔧 ИСПРАВЛЕНО: Добавлены все типы событий для надежной работы
+                el.addEventListener('click', (e) => handlePop(e, 'balloon'));
+                el.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    handlePop(e, 'balloon');
+                });
+                el.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    handlePop(e, 'balloon');
+                }, {passive: false});
+            } else {
+                el.classList.add('bag');
+                for(let i=0; i<3; i++) {
+                    const fold = document.createElement('div');
+                    fold.classList.add('fold');
+                    el.appendChild(fold);
+                }
+                
+                // 🔧 ИСПРАВЛЕНО: Добавлены все типы событий для надежной работы
+                el.addEventListener('click', (e) => handlePop(e, 'bag'));
+                el.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    handlePop(e, 'bag');
+                });
+                el.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    handlePop(e, 'bag');
+                }, {passive: false});
+            }
+
+            gameArea.appendChild(el);
+
+            const speed = isBalloon ? (Math.random() * 5 + 6) : (Math.random() * 2 + 2); 
+            
+            function moveUp() {
+                if (timeLeft <= 0) return;
+
+                posY -= speed;
+                el.style.top = posY + 'px';
+
+                if (posY < -100) {
+                    el.remove();
+                } else {
+                    requestAnimationFrame(moveUp);
+                }
+            }
+            requestAnimationFrame(moveUp);
+        }
+
+        function handlePop(e, type) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const element = e.currentTarget;
+            if (!element || element.classList.contains('popped')) return;
+            
+            if (type === 'balloon') {
+                // Лопнули шарик - увеличиваем счет
+                score++;
+                scoreEl.innerText = score;
+            } else {
+                // Лопнули пакет - отнимаем 2 секунды
+                timeLeft = Math.max(0, timeLeft - 2);
+                timerEl.innerText = timeLeft;
+                
+                // Добавляем яркую анимацию
+                timerEl.classList.remove('time-penalty');
+                void timerEl.offsetWidth; // Триггер для перезапуска анимации
+                timerEl.classList.add('time-penalty');
+            }
+            
+            element.classList.add('popped');
+            
+            setTimeout(() => {
+                if (element.parentNode) {
+                    element.remove();
+                }
+            }, 200);
+        }
+
+        function endGame() {
+            clearInterval(gameInterval);
+            clearInterval(spawnInterval);
+            gameArea.innerHTML = '';
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = score;
+            
+            // 🔧 СОХРАНЯЕМ РЕЗУЛЬТАТ
+            localStorage.setItem('gamePlayed', 'true');
+            
+            const prizeEl = document.getElementById('prize-message');
+            let prizeText = "";
+
+            if (score >= 30) {
+                prizeText = "🎉 <strong>ВАУ!</strong> Ты настоящий мастер!<br><span class='highlight'>🎁 БЕСПЛАТНЫЙ первый урок!</span>";
+            } else if (score >= 21) {
+                prizeText = "🔥 <strong>Отличный результат!</strong><br><span class='highlight'>💰 Скидка 30%</span><br>на первые три урока при покупке курса";
+            } else if (score >= 15) {
+                prizeText = "👍 <strong>Хорошо справились!</strong><br><span class='highlight'>💰 Скидка 20%</span><br>на первые два урока";
+            } else if (score >= 11) {
+                prizeText = "🙂 <strong>Неплохо!</strong><br><span class='highlight'>💰 Скидка 15%</span><br>на первый урок";
+            } else if (score >= 5) {
+                prizeText = "🌱 <strong>Главное — участие!</strong><br><span class='highlight'>💰 Скидка 10%</span><br>на покупку пакета занятий";
+            } else {
+                prizeText = "💪 <strong>Попробуй еще!</strong><br><span class='highlight'>💰 Скидка 5%</span><br>на первое занятие<br><small>В следующий раз получится лучше!</small>";
+            }
+            
+            prizeEl.innerHTML = prizeText;
+        }
+
+    </script>
+</body>
+</html>

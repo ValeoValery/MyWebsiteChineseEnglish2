@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Валерия Юрьевна | Репетитор английского и китайского</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6; 
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3e4f8 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        
+        header { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+            position: fixed; 
+            width: 100%; 
+            top: 0; 
+            z-index: 1000; 
+        }
+        .header-content { display: flex; justify-content: space-between; align-items: center; height: 70px; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #4A90E2; }
+        .logo span { color: #FF6B6B; }
+        nav ul { display: flex; list-style: none; gap: 20px; }
+        nav a { text-decoration: none; color: #333; font-weight: 600; }
+        nav a:hover { color: #4A90E2; }
+        
+        .hero { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 150px 0 100px; 
+            text-align: center;
+            color: white;
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .hero p { font-size: 1.2rem; max-width: 600px; margin: 0 auto 30px; color: rgba(255,255,255,0.95); }
+        
+        .btn { 
+            display: inline-block; 
+            padding: 15px 30px; 
+            border-radius: 50px; 
+            text-decoration: none; 
+            font-weight: 600; 
+            cursor: pointer; 
+            border: none; 
+            margin: 10px; 
+            transition: 0.3s; 
+        }
+        .btn-primary { 
+            background: #FF6B6B; 
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+        .btn-primary:hover { 
+            background: #ff5252; 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.5);
+        }
+        .btn-outline { 
+            border: 2px solid white; 
+            color: white; 
+            background: transparent; 
+        }
+        .btn-outline:hover { 
+            background: white; 
+            color: #667eea; 
+        }
+        .btn-accent { 
+            background: #FF6B6B; 
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+        .btn-accent:hover { 
+            background: #ff5252; 
+            transform: translateY(-2px);
+        }
+        .btn-secondary { background: #95a5a6; color: white; }
+        .btn-green { background: #6BCB77; color: white; }
+        .btn-purple { background: #9D50BB; color: white; }
+        
+        .section { padding: 80px 0; }
+        .section-title { 
+            text-align: center; 
+            font-size: 2rem; 
+            margin-bottom: 50px; 
+            color: #4A90E2;
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #FF6B6B, #4A90E2);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+        
+        .about { 
+            background: white;
+            margin: 30px auto;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 60px 40px;
+        }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+        .about-photo { 
+            background: linear-gradient(135deg, #e0e7ff, #f0f4ff); 
+            border-radius: 20px; 
+            height: 450px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .about-photo img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        .about-photo:hover img { transform: scale(1.05); }
+        .about-list li { margin-bottom: 10px; padding-left: 25px; position: relative; }
+        .about-list li::before { content: '✓'; position: absolute; left: 0; color: #FF6B6B; font-weight: bold; }
+        
+        .benefits { background: transparent; padding: 80px 0; }
+        .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .benefit-card { 
+            background: white; 
+            padding: 40px 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            border-top: 4px solid #4A90E2;
+        }
+        .benefit-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.15); }
+        .benefit-icon { font-size: 3rem; margin-bottom: 15px; display: block; }
+        
+        .steps { 
+            background: white;
+            margin: 30px auto;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 60px 40px;
+        }
+        .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; text-align: center; counter-reset: step; }
+        .step-card { position: relative; padding-top: 60px; }
+        .step-card::before { 
+            counter-increment: step; content: counter(step); 
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%); 
+            width: 50px; height: 50px; background: linear-gradient(135deg, #667eea, #764ba2); 
+            color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            font-weight: 700; font-size: 1.5rem; box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* === ОБНОВЛЁННЫЕ ЦЕНЫ === */
+        .prices { background: transparent; padding: 80px 0; }
+        .prices-subtitle { 
+            text-align: center; 
+            color: #666; 
+            margin-bottom: 30px; 
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        .price-card { 
+            background: white; 
+            border: none;
+            border-radius: 25px; 
+            padding: 40px 30px; 
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            border-top: 4px solid #4A90E2;
+        }
+        .price-card:hover { transform: translateY(-5px); }
+        .price-card.chinese { border-top-color: #FF6B6B; }
+        .price-card.package { border-top-color: #6BCB77; }
+        .price-card.package-pro { border-top-color: #FFD93D; }
+        .price-card.package-max { border-top-color: #9D50BB; }
+        
+        .lang-icon { font-size: 3rem; margin-bottom: 10px; display: block; }
+        .price-card h3 { color: #4A90E2; margin: 15px 0; font-size: 1.4rem; }
+        .price-card.chinese h3 { color: #FF6B6B; }
+        
+        .price-amount { 
+            font-size: 2rem; 
+            font-weight: bold; 
+            color: #333; 
+            margin: 20px 0;
+        }
+        .price-amount small { 
+            display: block; 
+            font-size: 1rem; 
+            color: #666; 
+            font-weight: 400; 
+            margin-top: 5px;
+        }
+        .price-duration { color: #666; margin-bottom: 20px; font-size: 0.95rem; }
+        
+        .price-list { 
+            text-align: left; 
+            margin: 20px 0; 
+            padding: 0; 
+            list-style: none; 
+        }
+        .price-list li { 
+            margin-bottom: 10px; 
+            padding-left: 25px; 
+            position: relative; 
+            font-size: 0.95rem;
+        }
+        .price-list li::before { content: '✨'; position: absolute; left: 0; }
+        
+        .savings-badge { 
+            background: linear-gradient(135deg, #6BCB77, #5ab666); 
+            color: white; 
+            padding: 5px 15px; 
+            border-radius: 20px; 
+            display: inline-block; 
+            font-size: 0.85rem; 
+            font-weight: 600;
+            margin: 10px 0;
+        }
+        .savings-badge.pro { background: linear-gradient(135deg, #FFD93D, #e6c237); color: #333; }
+        .savings-badge.max { background: linear-gradient(135deg, #9D50BB, #86449e); }
+        
+        .package-label { 
+            background: #4A90E2; 
+            color: white; 
+            padding: 5px 20px; 
+            border-radius: 20px; 
+            display: inline-block; 
+            font-size: 0.9rem; 
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .package-label.pro { background: #FFD93D; color: #333; }
+        .package-label.max { background: #9D50BB; }
+        
+        .btn-full { width: 100%; margin-top: 15px; }
+        
+        .packages-note { 
+            text-align: center; 
+            margin-top: 40px; 
+            color: #666; 
+            font-size: 0.95rem;
+            padding: 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 15px;
+        }
+        
+        .game-cta { 
+            background: linear-gradient(135deg, #FF6B6B, #ff8a8a); 
+            color: white; 
+            text-align: center;
+            border-radius: 30px;
+            margin: 30px auto;
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.3);
+        }
+        .game-cta h2 { color: white; }
+        .game-status { 
+            background: rgba(255,255,255,0.25); 
+            padding: 15px 30px; 
+            border-radius: 50px; 
+            display: inline-block; 
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+        
+        footer { 
+            background: linear-gradient(135deg, #2c3e50, #34495e); 
+            color: white; 
+            padding: 60px 0 30px;
+            border-radius: 50px 50px 0 0;
+            margin-top: 50px;
+        }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 30px; }
+        .footer-col h4 { margin-bottom: 20px; color: white; }
+        .footer-col a { color: rgba(255,255,255,0.85); display: block; margin-bottom: 10px; text-decoration: none; }
+        .footer-col a:hover { color: #FF6B6B; }
+        .copyright { text-align: center; padding-top: 25px; border-top: 1px solid rgba(255,255,255,0.15); }
+        
+        .modal { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.7); 
+            z-index: 2000; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content { 
+            background: white; 
+            padding: 50px 40px; 
+            border-radius: 25px; 
+            max-width: 550px; 
+            width: 100%; 
+            text-align: center; 
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-close { 
+            position: absolute; 
+            top: 20px; 
+            right: 25px; 
+            font-size: 2rem; 
+            cursor: pointer; 
+            color: #999;
+            transition: 0.3s;
+        }
+        .modal-close:hover { color: #FF6B6B; transform: rotate(90deg); }
+        .modal-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+        
+        @media (max-width: 768px) {
+            .about-grid { grid-template-columns: 1fr; }
+            .about-photo { height: 350px; }
+            nav ul { display: none; }
+            .hero h1 { font-size: 2rem; }
+            .modal-buttons { flex-direction: column; }
+            .section { padding: 50px 0; }
+            .benefits-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-content">
+            <div class="logo">Валерия <span>Юрьевна</span> | EN & CN</div>
+            <nav>
+                <ul>
+                    <li><a href="#about">Обо мне</a></li>
+                    <li><a href="#benefits">Преимущества</a></li>
+                    <li><a href="#prices">Цены</a></li>
+                    <li><a href="#contacts">Контакты</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Ваш учитель английского и китайского</h1>
+            <p>Помогаю детям и подросткам заговорить уверенно, полюбить язык и достигать результатов</p>
+            <button class="btn btn-primary" onclick="openModal()">📝 Записаться на урок</button>
+            <a href="#game-cta" class="btn btn-outline">🎁 Сыграть и выиграть скидку</a>
+        </div>
+    </section>
+
+    <section id="about" class="section about">
+        <div class="container about-grid">
+            <div class="about-photo">
+                <img src="photo.jpg" alt="Валерия Юрьевна">
+            </div>
+            <div>
+                <h2 style="color:#4A90E2; margin-bottom:20px; font-size: 2rem;">Привет! Я Валерия Юрьевна 👋</h2>
+                <p style="font-size: 1.1rem; line-height: 1.8; margin-bottom: 15px;">Мне 30 лет. Моя специализация: дети и подростки (от 7 до 17 лет).</p>
+                <ul class="about-list" style="list-style:none; margin-top:25px; font-size: 1.05rem;">
+                    <li>Добрый и поддерживающий наставник</li>
+                    <li>Последовательная и требовательная в учёбе</li>
+                    <li>Использую язык в реальных ситуациях</li>
+                    <li>Люблю научную фантастику и печь печенье 🍪</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="benefits" class="section benefits">
+        <div class="container">
+            <h2 class="section-title">Почему выбирают меня?</h2>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <span class="benefit-icon">🎯</span>
+                    <h3 style="color:#4A90E2; margin-bottom:15px;">Фокус на детях</h3>
+                    <p>Знаю, как удержать внимание и помочь ребёнку поверить в себя</p>
+                </div>
+                <div class="benefit-card">
+                    <span class="benefit-icon">⚖️</span>
+                    <h3 style="color:#4A90E2; margin-bottom:15px;">Баланс</h3>
+                    <p>Поддерживаю, но настаиваю на регулярности</p>
+                </div>
+                <div class="benefit-card">
+                    <span class="benefit-icon">🌏</span>
+                    <h3 style="color:#4A90E2; margin-bottom:15px;">Живой язык</h3>
+                    <p>Говорим о путешествиях и мечтах</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- === ОБНОВЛЁННАЯ СЕКЦИЯ ЦЕН === -->
+    <section id="prices" class="section prices">
+        <div class="container">
+            <h2 class="section-title">Форматы занятий</h2>
+            
+            <!-- Индивидуальные уроки -->
+            <h3 class="prices-subtitle">📚 Индивидуальные уроки</h3>
+            
+            <div class="benefits-grid" style="margin-bottom: 60px;">
+                <!-- Английский -->
+                <div class="price-card">
+                    <span class="lang-icon">🇬🇧</span>
+                    <h3>Английский язык</h3>
+                    <div class="price-amount">
+                        1 800 ₽<br>
+                        <small>или 60 BYN</small>
+                    </div>
+                    <p class="price-duration">60 минут</p>
+                    <ul class="price-list">
+                        <li>Персональная программа</li>
+                        <li>Разговорная практика</li>
+                        <li>Домашние задания</li>
+                        <li>Поддержка в мессенджерах</li>
+                    </ul>
+                    <button class="btn btn-primary btn-full" onclick="openModal()">Выбрать</button>
+                </div>
+                
+                <!-- Китайский -->
+                <div class="price-card chinese">
+                    <span class="lang-icon">🇨🇳</span>
+                    <h3>Китайский язык</h3>
+                    <div class="price-amount">
+                        2 200 ₽<br>
+                        <small>или 75 BYN</small>
+                    </div>
+                    <p class="price-duration">60 минут</p>
+                    <ul class="price-list">
+                        <li>Иероглифика и грамматика</li>
+                        <li>Постановка тонов</li>
+                        <li>Разговорная практика</li>
+                        <li>Поддержка в мессенджерах</li>
+                    </ul>
+                    <button class="btn btn-accent btn-full" onclick="openModal()">Выбрать</button>
+                </div>
+            </div>
+            
+            <!-- Пакеты уроков -->
+            <h3 class="prices-subtitle">💎 Пакеты занятий (выгоднее!)</h3>
+            
+            <div class="benefits-grid">
+                <!-- Пакет Старт -->
+                <div class="price-card package">
+                    <span class="package-label">ПАКЕТ "СТАРТ"</span>
+                    <h3>4 урока</h3>
+                    <div class="price-amount">
+                        6 800 ₽<br>
+                        <small style="color:#6BCB77; font-weight:bold;">💰 Экономия 400 ₽</small>
+                    </div>
+                    <p class="price-duration">на выбор: английский или китайский</p>
+                    <ul class="price-list">
+                        <li>Все преимущества индив. урока</li>
+                        <li>Скидка 5%</li>
+                        <li>Действует 2 месяца</li>
+                    </ul>
+                    <button class="btn btn-green btn-full" onclick="openModal()">Выбрать</button>
+                </div>
+                
+                <!-- Пакет Прогресс -->
+                <div class="price-card package-pro">
+                    <span class="package-label pro">🔥 ПАКЕТ "ПРОГРЕСС"</span>
+                    <h3>8 уроков</h3>
+                    <div class="price-amount">
+                        13 200 ₽<br>
+                        <small style="color:#FF6B6B; font-weight:bold;">💰 Экономия 1 200 ₽</small>
+                    </div>
+                    <p class="price-duration">на выбор: английский или китайский</p>
+                    <ul class="price-list">
+                        <li>Все преимущества индив. урока</li>
+                        <li>Скидка 8%</li>
+                        <li>Действует 4 месяца</li>
+                        <li>Приоритетная запись</li>
+                    </ul>
+                    <button class="btn btn-accent btn-full" onclick="openModal()">Выбрать</button>
+                </div>
+                
+                <!-- Пакет Результат -->
+                <div class="price-card package-max">
+                    <span class="package-label max">ПАКЕТ "РЕЗУЛЬТАТ"</span>
+                    <h3>12 уроков</h3>
+                    <div class="price-amount">
+                        19 000 ₽<br>
+                        <small style="color:#6BCB77; font-weight:bold;">💰 Экономия 2 600 ₽</small>
+                    </div>
+                    <p class="price-duration">на выбор: английский или китайский</p>
+                    <ul class="price-list">
+                        <li>Все преимущества индив. урока</li>
+                        <li>Скидка 12%</li>
+                        <li>Действует 6 месяцев</li>
+                        <li>Приоритетная запись</li>
+                        <li>🎁 Бонус: разговорный клуб</li>
+                    </ul>
+                    <button class="btn btn-purple btn-full" onclick="openModal()">Выбрать</button>
+                </div>
+            </div>
+            
+            <p class="packages-note">
+                💡 <strong>Совет:</strong> Сыграйте в игру перед покупкой и получите дополнительную скидку до 50%! 🎈<br>
+                <small>Предложение сыграть появляется только один раз.</small>
+            </p>
+        </div>
+    </section>
+
+    <section id="game-cta" class="section game-cta">
+        <div class="container">
+            <h2 style="font-size: 2.2rem; margin-bottom:15px;">🎈 Хочешь скидку?</h2>
+            <p style="font-size: 1.2rem; max-width: 600px; margin: 0 auto 20px;">Сыграй в «Лопни Шарик!» и выиграй скидку до 50%!</p>
+            <div id="game-status" class="game-status">🎮 Игра ещё не пройдена</div>
+            <br>
+            <button id="play-btn" class="btn" style="background:white; color:#FF6B6B; font-size:1.2rem; padding: 18px 45px; font-weight: 700;" onclick="handlePlayClick()">
+                ▶️ Сыграть и выиграть
+            </button>
+        </div>
+    </section>
+
+    <footer id="contacts">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4>Валерия Юрьевна</h4>
+                    <p>Репетитор английского и китайского</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Связаться</h4>
+                    <a href="tel:+79991234567">📱 +7 (999) 123-45-67</a>
+                    <a href="https://wa.me/79991234567">💬 WhatsApp</a>
+                    <a href="https://t.me/valerya_teacher">✈️ Telegram</a>
+                </div>
+            </div>
+            <div class="copyright">© 2024 Валерия Юрьевна</div>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h3 style="color:#4A90E2; margin-bottom:20px; font-size: 1.8rem;">🎉 Перед записью — игра!</h3>
+            <p style="font-size: 1.1rem; margin-bottom:25px;">Выиграйте скидку до 50% в игре «Лопни Шарик»</p>
+            <p style="margin:25px 0; font-size: 1.05rem;"><strong>Хотите сыграть сейчас?</strong></p>
+            <div class="modal-buttons">
+                <button class="btn btn-accent" onclick="goToGame()" style="padding: 16px 35px;">🎮 Да, сыграть!</button>
+                <button class="btn btn-secondary" onclick="skipGame()" style="padding: 16px 35px;">⏭ Пропустить</button>
+            </div>
+            <p id="played-msg" style="display:none; margin-top:25px; color:#6BCB77; font-weight:bold; font-size: 1.1rem;">✓ Вы уже сыграли! Скидка сохранена</p>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        function hasPlayed() {
+            return localStorage.getItem('gamePlayed') === 'true';
+        }
+
+        function updateStatus() {
+            const statusEl = document.getElementById('game-status');
+            const btn = document.getElementById('play-btn');
+            const msg = document.getElementById('played-msg');
+            
+            if (hasPlayed()) {
+                statusEl.textContent = '✓ Вы уже сыграли! Скидка сохранена 🎁';
+                btn.innerHTML = '🎁 Использовать скидку';
+                btn.onclick = openModal;
+                msg.style.display = 'block';
+            } else {
+                statusEl.textContent = '🎮 Игра ещё не пройдена';
+                btn.innerHTML = '▶️ Сыграть и выиграть';
+                btn.onclick = handlePlayClick;
+                msg.style.display = 'none';
+            }
+        }
+
+        function openModal() {
+            document.getElementById('modal').style.display = 'flex';
+            if (hasPlayed()) {
+                document.getElementById('played-msg').style.display = 'block';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function handlePlayClick() {
+            openModal();
+        }
+
+        function goToGame() {
+            closeModal();
+            window.location.href = 'game.html';
+        }
+
+        function skipGame() {
+            closeModal();
+            document.getElementById('contacts').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        window.onload = updateStatus;
+    </script>
+
+</body>
+</html>
